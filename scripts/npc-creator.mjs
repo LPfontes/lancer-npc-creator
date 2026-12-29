@@ -149,14 +149,12 @@ class NpcCreatorApp extends foundry.applications.api.ApplicationV2 {
         }
 
         const selectedClass = filteredClasses.find(c => c.system.lid === this.selectedClassLid) || this.classes.find(c => c.system.lid === this.selectedClassLid);
-        if (!selectedClass) {
-            container.innerHTML = `<div class="error-panel">${game.i18n.localize("LANCER_NPC_CREATOR.NoClassesFound")}</div>`;
-            return;
-        }
 
         // 1. Calcular estatísticas dinâmicas
         const tierIndex = this.selectedTier - 1;
-        const baseStats = { ...selectedClass.system.base_stats[tierIndex] };
+        const baseStats = selectedClass?.system?.base_stats?.[tierIndex]
+            ? { ...selectedClass.system.base_stats[tierIndex] }
+            : {};
 
         let stats = { ...baseStats };
 
@@ -164,10 +162,12 @@ class NpcCreatorApp extends foundry.applications.api.ApplicationV2 {
         const activeFeatures = [];
 
         // Habilidades básicas da classe
-        selectedClass.system.base_features.forEach(lid => {
-            const feat = this.features.find(f => f.system.lid === lid);
-            if (feat) activeFeatures.push(feat);
-        });
+        if (selectedClass?.system?.base_features) {
+            selectedClass.system.base_features.forEach(lid => {
+                const feat = this.features.find(f => f.system.lid === lid);
+                if (feat) activeFeatures.push(feat);
+            });
+        }
 
         // Habilidades básicas dos modelos selecionados
         this.selectedTemplateLids.forEach(tLid => {
@@ -401,7 +401,7 @@ class NpcCreatorApp extends foundry.applications.api.ApplicationV2 {
                 this.selectedTemplateLids = lids;
 
                 // Limpar opcionais órfãos de modelos que foram desativados
-                const activeOptionalLids = [...selectedClass.system.optional_features];
+                const activeOptionalLids = [...(selectedClass?.system?.optional_features || [])];
                 lids.forEach(tLid => {
                     const template = this.templates.find(t => t.system.lid === tLid);
                     if (template) activeOptionalLids.push(...template.system.optional_features);
@@ -415,7 +415,7 @@ class NpcCreatorApp extends foundry.applications.api.ApplicationV2 {
         leftPanel.appendChild(templatesGroup);
 
         // 1. Características Opcionais da Classe
-        const classOptionalLids = [...selectedClass.system.optional_features];
+        const classOptionalLids = [...(selectedClass?.system?.optional_features || [])];
         const classOptionalsGroup = document.createElement("div");
         classOptionalsGroup.className = "form-group";
         classOptionalsGroup.innerHTML = `<label>${game.i18n.localize("LANCER_NPC_CREATOR.ClassOptionalFeatures")}</label>`;
@@ -506,8 +506,8 @@ class NpcCreatorApp extends foundry.applications.api.ApplicationV2 {
         rightPanel.innerHTML = `
             <div class="hud-header">
                 <div class="hud-title">
-                    <h2>${selectedClass.name}</h2>
-                    <span>${game.i18n.localize("LANCER_NPC_CREATOR.RoleLabel")}: ${selectedClass.system.role} | ${game.i18n.localize("LANCER_NPC_CREATOR.TemplatesLabel")}: ${modelsLabel}</span>
+                    <h2>${selectedClass ? selectedClass.name : ""}</h2>
+                    <span>${game.i18n.localize("LANCER_NPC_CREATOR.RoleLabel")}: ${selectedClass?.system?.role || ""} | ${game.i18n.localize("LANCER_NPC_CREATOR.TemplatesLabel")}: ${modelsLabel}</span>
                 </div>
                 <div class="hud-badge">${game.i18n.localize("LANCER_NPC_CREATOR.TierLabel")} ${this.selectedTier}</div>
             </div>
@@ -524,51 +524,51 @@ class NpcCreatorApp extends foundry.applications.api.ApplicationV2 {
         statsGrid.innerHTML = `
             <div class="stat-box highlight" title="${game.i18n.localize("LANCER_NPC_CREATOR.HPTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.HP")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="hp" value="${stats.hp}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="hp" value="${stats.hp ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box" title="${game.i18n.localize("LANCER_NPC_CREATOR.ArmorTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.Armor")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="armor" value="${stats.armor}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="armor" value="${stats.armor ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box" title="${game.i18n.localize("LANCER_NPC_CREATOR.EvasionTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.Evasion")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="evasion" value="${stats.evasion}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="evasion" value="${stats.evasion ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box" title="${game.i18n.localize("LANCER_NPC_CREATOR.EDefTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.EDef")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="edef" value="${stats.edef}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="edef" value="${stats.edef ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box highlight" title="${game.i18n.localize("LANCER_NPC_CREATOR.StructureTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.Structure")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="structure" value="${stats.structure}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="structure" value="${stats.structure ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box highlight" title="${game.i18n.localize("LANCER_NPC_CREATOR.StressTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.Stress")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="stress" value="${stats.stress}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="stress" value="${stats.stress ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box" title="${game.i18n.localize("LANCER_NPC_CREATOR.HeatCapTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.HeatCap")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="heatcap" value="${stats.heatcap}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="heatcap" value="${stats.heatcap ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box" title="${game.i18n.localize("LANCER_NPC_CREATOR.SpeedTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.Speed")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="speed" value="${stats.speed}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="speed" value="${stats.speed ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box" title="${game.i18n.localize("LANCER_NPC_CREATOR.SizeTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.Size")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="size" value="${stats.size}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="size" value="${stats.size ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box" title="${game.i18n.localize("LANCER_NPC_CREATOR.SensorRangeTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.SensorRange")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="sensor_range" value="${stats.sensor_range}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="sensor_range" value="${stats.sensor_range ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-box" title="${game.i18n.localize("LANCER_NPC_CREATOR.SaveTitle")}">
                 <div class="stat-label">${game.i18n.localize("LANCER_NPC_CREATOR.Save")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="save" value="${stats.save}" style="${inputStyle}">
+                <input type="text" class="stat-value stat-input" data-stat="save" value="${stats.save ?? ""}" style="${inputStyle}">
             </div>
             <div class="stat-boxHighlight" style="background: rgba(226, 28, 52, 0.1); border: 1px solid #e21c34; border-radius: 4px; padding: 8px; text-align: center; display: flex; flex-direction: column; justify-content: center;" title="${game.i18n.localize("LANCER_NPC_CREATOR.ActivationsTitle")}">
                 <div class="stat-label" style="color: #e21c34;">${game.i18n.localize("LANCER_NPC_CREATOR.Activations")}</div>
-                <input type="text" class="stat-value stat-input" data-stat="activations" value="${stats.activations}" style="${inputStyle} border-color: #e21c34;">
+                <input type="text" class="stat-value stat-input" data-stat="activations" value="${stats.activations ?? ""}" style="${inputStyle} border-color: #e21c34;">
             </div>
         `;
         rightPanel.appendChild(statsGrid);
@@ -604,8 +604,10 @@ class NpcCreatorApp extends foundry.applications.api.ApplicationV2 {
         // Botão Gerar PNJ no Mundo
         const generateBtn = document.createElement("button");
         generateBtn.className = "generate-btn";
+        generateBtn.disabled = !selectedClass;
         generateBtn.innerHTML = `<i class="fa-solid fa-folder-plus"></i> ${game.i18n.localize("LANCER_NPC_CREATOR.GenerateNPC")}`;
         generateBtn.addEventListener("click", async () => {
+            if (!selectedClass) return;
             try {
                 const templatesName = this.selectedTemplateLids.map(tLid => {
                     const t = this.templates.find(temp => temp.system.lid === tLid);
@@ -756,7 +758,7 @@ Hooks.on("renderActorDirectory", (app, html, data) => {
             btn.type = "button";
             btn.className = "npc-creator-btn";
             btn.innerHTML = `
-                <i class="fa-solid fa-robot"></i> <span>${game.i18n.localize("LANCER_NPC_CREATOR.SidebarButton")}</span>
+                <span>${game.i18n.localize("LANCER_NPC_CREATOR.SidebarButton")}</span>
             `;
             btn.addEventListener("click", () => {
                 new NpcCreatorApp().render({ force: true });
